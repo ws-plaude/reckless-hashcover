@@ -1,90 +1,98 @@
 # Reckless hashcover plugin
 
-A standalone Reckless plugin for mr() accounts: the hashcover fork's P2MR outputs, whose
-leaves spend with secp256k1, MuSig2 or SHRINCS signatures. It builds against a vendored
-snapshot of Reckless's public plugin SDK under `sdk/` and ships as one importable
-`.reckless` bundle; the host needs no change.
+Reckless plugin for `mr()` accounts: P2MR outputs ([BIP-360](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki))
+with MuSig2, secp256k1 and SHRINCS spending paths ([hashcover](https://hashcover.org)).
+Ships as one `.reckless` bundle and loads on an unmodified Reckless.
 
-## What it does
+## Related work
 
-- A creation wizard composes a bwk-bup policy (a MuSig2 primary leaf and its backups, each
-  labelled by the failure it covers) and opens a bwk account over its descriptor, with the
-  account's stores in the plugin's private storage (`Host::storage`).
-- The plugin keeps its own signers: BIP-377 over QR first (a Kern-style device, driven
-  through the host's QR display and the plugin's own camera scan), and hot keys whose
-  mnemonics stay in plugin storage. USB signers are refused for mr() accounts.
-- SHRINCS keys are issued by the signers over QR by prefix, addresses are verified on the
-  device, MuSig2 spends use the device's BIP-377 nonce cache session when it advertises one
-  and two rounds otherwise, and the wallet is registered on a device that asks for it.
-- The account follows its Electrum server and starts the connection again when it drops,
-  as the host does for its own accounts.
+- [bwk `signing_rework_hashcover`](https://github.com/bwk-bitcoin/bwk/tree/signing_rework_hashcover):
+  `hashcover` feature: `mr()` accounts, SHRINCS keys and key table, PSBT fields, signing,
+  bwk-bup backup leaves.
+- [rust-miniscript `hashcover`](https://github.com/pythcoiner/rust-miniscript/tree/hashcover):
+  `mr()`, `shrincs()`, `multi_shrincs()`.
+- [bip377 `shrincs`](https://github.com/pythcoiner/bip377/tree/shrincs): BIP-377 codec with
+  the SHRINCS messages.
+- [Kern `shrincs`](https://github.com/pythcoiner/Kern/tree/shrincs): hardware signer, stateful
+  SHRINCS.
+- [libwally-core `p2mr_descriptors`](https://github.com/pythcoiner/libwally-core/tree/p2mr_descriptors):
+  P2MR and `mr()` descriptors, used by Kern.
+- [Reckless `4fbf026`](https://github.com/bwk-bitcoin/reckless/tree/4fbf026a5d29c547f58ead3e012df772dadb9892):
+  the host this plugin targets.
+- [bitcoin-hashcover `p2mr-checkshrincs`](https://github.com/bitcoin-hashcover/bitcoin/tree/p2mr-checkshrincs):
+  Bitcoin Core with P2MR and SHRINCS, for regtest.
 
-## Layout
+Draft BIPs:
 
-```text
-reckless-hashcover/
-  CMakeLists.txt               # SDK, qontrol and the Rust crate
-  src/
-    CMakeLists.txt             # the plugin library and its bundle
-    *.cpp, *.h                 # the Qt module
-    hashcover.json             # build-time metadata, packaged into manifest.json
-    exports.map                # keeps every symbol but the Qt plugin entry points local
-    i18n/
-      reckless_en.lang
-      reckless_fr.lang
-  rust/                        # the reckless-hashcover crate, a cxx bridge and a staticlib
-  nix/                         # the pinned static Qt 6.6.3 toolchain and the package
-  scripts/
-    build_rust.py              # builds the crate and copies out its cxx bridge
-    bundle.py                  # packages the built library as a bundle
-    verify_sdk.py              # checks sdk/ against its Reckless commit
-  sdk/                         # vendored Reckless public plugin SDK, see sdk/README.md
-```
+- [Hashcover descriptors](https://github.com/pythcoiner/bips/blob/hashcover/bip-hashcover-descriptors.md):
+  adds SHRINCS keys to jeanpablojp's
+  [`mr()` descriptors BIP](https://github.com/jeanpablojp/bips/blob/mr-descriptors/bip-mr.mediawiki)
+- [Hashcover PSBT fields](https://github.com/pythcoiner/bips/blob/hashcover/bip-hashcover-psbt.md)
+- [Deterministic SHRINCS keys](https://github.com/pythcoiner/bips/blob/hashcover/bip-shrincs-keys.md)
+- [SHRINCS in BIP-377](https://github.com/pythcoiner/bips/blob/377_bbqr/bip-shrincs-signing.md)
+- [Bitcoin user policy](https://github.com/pythcoiner/bips/blob/bup/bip-bup.md)
 
-## Dependencies
+## Account structure
 
-The crate depends on bwk (with its `musig` and `hashcover` features), bip377 and the
-hashcover fork of rust-miniscript by path, as siblings of this repository:
+Example: A and B 2-of-2, or B alone after 10 blocks. `QA`, `QB`, `QB'` are SHRINCS keys.
 
 ```text
-../bwk
-../bip377-shrincs
-../rust-miniscript
+mr(                                          no key path
+ +- pk(musig(A,B))                           primary
+ +- and_v(v:pk(B),older(10))                 recovery
+ +- multi_a(2,A,B)                           backup: MuSig2 fails
+ +- and_v(v:shrincs(QA),pk(musig(A,B)))      backup: secp256k1 broken
+ +- and_v(v:shrincs(QB),pk(musig(A,B)))
+ +- and_v(v:shrincs(QA),multi_a(2,A,B))      backup: both
+ +- and_v(v:shrincs(QB),multi_a(2,A,B))
+ +- and_v(v:shrincs(QB'),                    recovery backup: secp256k1 broken
+          and_v(v:pk(B),older(10)))
+)
 ```
 
-qontrol's headers come from `lib/qontrol` when present, otherwise from the commit Reckless
-pins (`dfc65d1`), fetched at configure time.
+One SHRINCS signature per leaf: a SHRINCS signature is expensive, so a multisig leaf gets
+one SHRINCS-wrapped copy per signer instead of requiring every signer's SHRINCS signature.
+
+The primary leaf is the shallowest, so the cheapest. Backups sit deeper, under the same
+locktime as the leaf they back.
+
+Keys of one signer:
+
+```text
+seed -- BIP-32 ------> [fp/87'/c'/a'/R]xpub/<z;z+1>/*     secp256k1, z = leaf zone
+     -- hash only ---> [fp/87'/c'/a'/R/leg/i]             SHRINCS, shrincs([fp/87'/c'/a'/R]<0;1>/*)
+```
+
+SHRINCS keys can't be derived from the descriptor: each signer issues them, and the account
+stores them in its key table, keyed by (signer, leg, index). An address is revealed once
+every signer's key for it is in the table.
+
+Signing:
+
+| Signer             | SHRINCS signature | Fee sized for |
+|--------------------|-------------------|---------------|
+| QR device (Kern)   | stateful          | 4619 B        |
+| plugin hot key     | stateless         | 5777 B        |
+| USB                | refused for `mr()` |              |
+
+Spends try the primary leaf first, then the backups. The SHRINCS signature is collected
+before any MuSig2 round.
 
 ## Build
-
-Build with the same Qt version and a compatible compiler as the Reckless host:
 
 ```bash
 cmake -S . -B build-local -DCMAKE_BUILD_TYPE=Release
 cmake --build build-local -j
 ```
 
-Or `just build-local`. The build writes `build-local/hashcover.reckless`, a ZIP holding
-`manifest.json`, `payload/libhashcover.so` and the `reckless_<locale>.lang` catalogs. Its
-compatibility (plugin IID, target, Qt version) is read from the built library and checked
-against the SDK's `RECKLESS_IPlugin_IID`. `just install <dir>` copies the bundle out; import
-it from Reckless's Settings plugin area.
+Writes `build-local/hashcover.reckless`; import it from Reckless's plugin settings. Build
+with the host's Qt version. `nix build .#linux` builds it reproducibly against the pinned
+static Qt.
 
-`nix build .#linux` (or `just build`) builds the bundle reproducibly at
-`result/hashcover.reckless`, against the same pinned static Qt 6.6.3 as the Reckless release
-build. The flake lays the sibling checkouts out next to this repository from inputs pinned
-to their local commits (`flake.lock`), vendors the crate's dependencies from
-`rust/Cargo.lock` and the pinned qontrol, and builds offline.
-
-The library links its own Rust staticlib and the system's OpenSSL. Every symbol but the Qt
-plugin entry points stays local, so the plugin's bwk never meets the host's; Qt, qontrol
-and the SDK resolve against the host at load time.
+Expects `bwk`, `bip377-shrincs` and `rust-miniscript` checked out next to this repository.
+`sdk/` is a copy of Reckless's plugin SDK at `4fbf026`; `scripts/verify_sdk.py` checks it.
 
 ## Tests
 
-`just test` runs the crate's fmt, clippy and tests. The hashcover-node tests broadcast and
-mine P2MR spends on the hashcover fork of Bitcoin Core: set `HASHCOVER_BITCOIND` to its
-`bitcoind` (see bwk's CLAUDE.md for the build). They find electrs at
-`rust/tests/bin/electrs_0_9_11`, a link into the sibling bwk checkout, and run from `rust/`.
-
-`just lint` runs clang-format and clang-tidy on the Qt module.
+`just test` runs the Rust checks and tests, `just lint` the C++ ones. The regtest tests
+need `HASHCOVER_BITCOIND` set to a bitcoin-hashcover `bitcoind`.
