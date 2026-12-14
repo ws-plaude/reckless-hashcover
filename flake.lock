@@ -1,0 +1,174 @@
+{
+  "nodes": {
+    "bip377-shrincs": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797175576,
+        "narHash": "sha256-Vax6BVw5Yx7uNZYXJKv88dIz4aeNbURfy1lbM1SVkhE=",
+        "ref": "shrincs",
+        "rev": "9c169fe07dc32fb2299dea5b5f0b72ac1f4c4e3e",
+        "revCount": 48,
+        "type": "git",
+        "url": "file:///home/pyth/bip377-shrincs"
+      },
+      "original": {
+        "ref": "shrincs",
+        "type": "git",
+        "url": "file:///home/pyth/bip377-shrincs"
+      }
+    },
+    "bwk": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797179731,
+        "narHash": "sha256-7LxCI+UGU6JoasUG1vmrHWywO1FmO4bQfRK4ebandBY=",
+        "ref": "signing_rework_hashcover",
+        "rev": "8d461468296c3d1a1c4de97399d8680d008cd236",
+        "revCount": 721,
+        "type": "git",
+        "url": "file:///home/pyth/bwk"
+      },
+      "original": {
+        "ref": "signing_rework_hashcover",
+        "type": "git",
+        "url": "file:///home/pyth/bwk"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1767313136,
+        "narHash": "sha256-16KkgfdYqjaeRGBaYsNrhPRRENs0qzkQVUooNHtoy2w=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "ac62194c3917d5f474c1a844b6fd6da2db95077d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-25.05",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "qontrol": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1781415717,
+        "narHash": "sha256-lJ1+DKEYTXCmJHDd/+5sZTmpaksXWeOZHbvlbgvOSXg=",
+        "owner": "pythcoiner",
+        "repo": "qontrol",
+        "rev": "dfc65d17ddb7e04f242cc53cedc59c06f0a7700e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pythcoiner",
+        "ref": "dfc65d1",
+        "repo": "qontrol",
+        "type": "github"
+      }
+    },
+    "qt_src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1710754297,
+        "narHash": "sha256-VRGCmuFCqGQgb5wR4/q8nv1uLmfvNoVOqSYz83bCo3U=",
+        "owner": "qt",
+        "repo": "qtbase",
+        "rev": "afdec885058c92e24604f398a926297222da06f3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "qt",
+        "ref": "v6.6.3",
+        "repo": "qtbase",
+        "type": "github"
+      }
+    },
+    "qt_static": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1773727979,
+        "narHash": "sha256-Hup7YlpKArHeW8MK5Apw+l8aFT727//TjuzlfANH1TE=",
+        "owner": "pythcoiner",
+        "repo": "qt_static",
+        "rev": "8948e2f8cbbb8b5b4ca49c5af69e8d2b9f182514",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pythcoiner",
+        "ref": "6.6.3",
+        "repo": "qt_static",
+        "type": "github"
+      }
+    },
+    "qt_svg_src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1710780787,
+        "narHash": "sha256-esAaMMqbEOWb00iIdt2ERwKOus1QOn2Xyvu6nG6uK3Q=",
+        "owner": "qt",
+        "repo": "qtsvg",
+        "rev": "86b5372ebf311b7a6411666c17c9f45e072c4b6f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "qt",
+        "ref": "v6.6.3",
+        "repo": "qtsvg",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "bip377-shrincs": "bip377-shrincs",
+        "bwk": "bwk",
+        "nixpkgs": "nixpkgs",
+        "qontrol": "qontrol",
+        "qt_src": "qt_src",
+        "qt_static": "qt_static",
+        "qt_svg_src": "qt_svg_src",
+        "rust-miniscript": "rust-miniscript",
+        "rust-overlay": "rust-overlay"
+      }
+    },
+    "rust-miniscript": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797136013,
+        "narHash": "sha256-lzp+oDYte4wq8EffMeUnZ29KTbC2SuBmQfJG0kwCWQw=",
+        "ref": "hashcover",
+        "rev": "2651c8ed9b8de9b9bd60f07ed1afad83df164043",
+        "revCount": 1597,
+        "type": "git",
+        "url": "file:///home/pyth/rust-miniscript"
+      },
+      "original": {
+        "ref": "hashcover",
+        "type": "git",
+        "url": "file:///home/pyth/rust-miniscript"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797176844,
+        "narHash": "sha256-1UCh4V8vr2l/OrYeVgwVdDHORYG0XsY0PHi1rqJRqpg=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "620b6d10bec8609fc1978eeab96076a56cbf8221",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

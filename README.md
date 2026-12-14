@@ -33,6 +33,7 @@ reckless-hashcover/
       reckless_en.lang
       reckless_fr.lang
   rust/                        # the reckless-hashcover crate, a cxx bridge and a staticlib
+  nix/                         # the pinned static Qt 6.6.3 toolchain and the package
   scripts/
     build_rust.py              # builds the crate and copies out its cxx bridge
     bundle.py                  # packages the built library as a bundle
@@ -68,6 +69,12 @@ Or `just build-local`. The build writes `build-local/hashcover.reckless`, a ZIP 
 compatibility (plugin IID, target, Qt version) is read from the built library and checked
 against the SDK's `RECKLESS_IPlugin_IID`. `just install <dir>` copies the bundle out; import
 it from Reckless's Settings plugin area.
+
+`nix build .#linux` (or `just build`) builds the bundle reproducibly at
+`result/hashcover.reckless`, against the same pinned static Qt 6.6.3 as the Reckless release
+build. The flake lays the sibling checkouts out next to this repository from inputs pinned
+to their local commits (`flake.lock`), vendors the crate's dependencies from
+`rust/Cargo.lock` and the pinned qontrol, and builds offline.
 
 The library links its own Rust staticlib and the system's OpenSSL. Every symbol but the Qt
 plugin entry points stays local, so the plugin's bwk never meets the host's; Qt, qontrol

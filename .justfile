@@ -6,6 +6,12 @@ default:
 clean:
     rm -rf build build-local result compile_commands.json
 
+# The reproducible bundle, $out/hashcover.reckless, then a local configure for tooling.
+build:
+    nix --extra-experimental-features "nix-command flakes" build .#linux
+    cmake -S . -B build-local -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    cp build-local/compile_commands.json ./compile_commands.json
+
 build-local:
     cmake -S . -B build-local -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     cmake --build build-local -j
