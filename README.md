@@ -34,7 +34,17 @@ Draft BIPs:
 
 ## Account structure
 
-Example: A and B 2-of-2, or B alone after 10 blocks. `QA`, `QB`, `QB'` are SHRINCS keys.
+Example: A and B 2-of-2, or B alone after 10 blocks.
+
+Today, in `tr()`:
+
+```text
+tr(musig(A,B),                               key path: primary
+ +- and_v(v:pk(B),older(10))                 recovery
+)
+```
+
+The same account in `mr()`. `QA`, `QB`, `QB'` are SHRINCS keys.
 
 ```text
 mr(                                          no key path
