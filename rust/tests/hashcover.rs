@@ -372,10 +372,9 @@ fn spends_through_the_cheapest_leaf_and_each_backup_on_the_hashcover_node() {
         let spend = account.prepare_spend(&sink.to_string(), 50_000, 2_000, path);
         assert!(spend.is_ok, "{backup:?}: {}", spend.error);
         if matches!(backup, Backup::Secp256k1Broken | Backup::Both) {
-            // Two SHRINCS signatures of 5778 bytes, a witness byte a quarter vbyte, at
-            // 2 sat/vB.
+            // A SHRINCS signature of 5778 bytes, a witness byte a quarter vbyte, at 2 sat/vB.
             assert!(
-                spend.fee > cheapest.fee + 5_000,
+                spend.fee > cheapest.fee + 2_500,
                 "{backup:?} costs its SHRINCS signatures: {} against {}",
                 spend.fee,
                 cheapest.fee

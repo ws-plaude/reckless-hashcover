@@ -65,9 +65,11 @@ mod ffi {
         None,
         /// Plain signatures of the same keys, for when MuSig2 sessions fail.
         MusigFails,
-        /// The same leaves under each key's SHRINCS key, for when secp256k1 is broken.
+        /// The same leaves, a copy under each key's SHRINCS key, for when secp256k1 is
+        /// broken.
         Secp256k1Broken,
-        /// Plain signatures under each key's SHRINCS key.
+        /// A key's SHRINCS signature with the plain signatures of the other keys, a leaf
+        /// per key.
         Both,
     }
 
