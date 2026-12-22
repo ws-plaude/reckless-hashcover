@@ -54,8 +54,8 @@ mr(                                          no key path
  +- multi_a(2,A,B)                           backup: MuSig2 fails
  +- and_v(v:shrincs(QA),pk(musig(A,B)))      backup: secp256k1 broken
  +- and_v(v:shrincs(QB),pk(musig(A,B)))
- +- and_v(v:shrincs(QA),multi_a(2,A,B))      backup: both
- +- and_v(v:shrincs(QB),multi_a(2,A,B))
+ +- and_v(v:shrincs(QA),pk(B))               backup: both
+ +- and_v(v:shrincs(QB),pk(A))
  +- and_v(v:shrincs(QB'),                    recovery backup: secp256k1 broken
           and_v(v:pk(B),older(10)))
 )
@@ -63,6 +63,8 @@ mr(                                          no key path
 
 One SHRINCS signature per leaf: a SHRINCS signature is expensive, so a multisig leaf gets
 one SHRINCS-wrapped copy per signer instead of requiring every signer's SHRINCS signature.
+In a "both" leaf the SHRINCS signer's own secp256k1 key is left out: against an outside
+attacker its SHRINCS signature covers it, the other keys still sign with secp256k1.
 
 The primary leaf is the shallowest, so the cheapest. Backups sit deeper, under the same
 locktime as the leaf they back.
